@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+
 import '../models/plat_model.dart';
 import '../services/resto_api_service.dart';
 
@@ -43,12 +44,16 @@ class PlatViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // ── Fetch ────────────────────────────────────────────────────────────────────
+  // ── Fetch My Plats ──────────────────────────────────────────────────────────
 
-  Future<void> fetchPlats(int idResto) async {
+  /// Fetches ALL plats from the API, then filters client-side to keep only
+  /// those belonging to [currentRestoId].
+  Future<void> fetchMyPlats(int currentRestoId) async {
     _setLoading();
     try {
-      _plats = await _apiService.getPlats(idResto);
+      final allPlats = await _apiService.fetchAllPlats();
+      _plats =
+          allPlats.where((plat) => plat.idResto == currentRestoId).toList();
       _setSuccess();
     } catch (e) {
       _setError(e.toString().replaceFirst('Exception: ', ''));
@@ -65,7 +70,8 @@ class PlatViewModel extends ChangeNotifier {
     _setLoading();
     try {
       await _apiService.createPlat(nom: nom, prix: prix, idResto: idResto);
-      await fetchPlats(idResto);
+      // Re-fetch and filter after creation so the list is always up-to-date
+      await fetchMyPlats(idResto);
       return true;
     } catch (e) {
       _setError(e.toString().replaceFirst('Exception: ', ''));
@@ -85,7 +91,7 @@ class PlatViewModel extends ChangeNotifier {
     try {
       await _apiService.updatePlat(
           id: id, nom: nom, prix: prix, idResto: idResto);
-      await fetchPlats(idResto);
+      await fetchMyPlats(idResto);
       return true;
     } catch (e) {
       _setError(e.toString().replaceFirst('Exception: ', ''));
@@ -99,7 +105,7 @@ class PlatViewModel extends ChangeNotifier {
     _setLoading();
     try {
       await _apiService.deletePlat(id);
-      await fetchPlats(idResto);
+      await fetchMyPlats(idResto);
       return true;
     } catch (e) {
       _setError(e.toString().replaceFirst('Exception: ', ''));

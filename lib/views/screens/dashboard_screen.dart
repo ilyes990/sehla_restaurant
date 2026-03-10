@@ -11,6 +11,7 @@ import '../../view_models/plat_view_model.dart';
 import '../../view_models/resto_view_model.dart';
 import '../../view_models/session_provider.dart';
 import 'auth_screen.dart';
+import 'commande_list_screen.dart';
 import 'plat_management_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -27,7 +28,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final idResto = context.read<SessionProvider>().restoId;
       if (idResto != null) {
-        context.read<PlatViewModel>().fetchPlats(idResto);
+        context.read<PlatViewModel>().fetchMyPlats(idResto);
       }
     });
   }
@@ -311,6 +312,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
               actions: [
                 IconButton(
+                  icon: const Icon(Icons.shopping_bag_outlined,
+                      color: AppColors.white, size: 22),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) => const CommandeListScreen()),
+                  ),
+                  tooltip: 'Commandes',
+                ),
+                IconButton(
                   icon: const Icon(Icons.logout_rounded,
                       color: AppColors.white, size: 22),
                   onPressed: _logout,
@@ -345,28 +355,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             // ─ Plats List ────────────────────────────────────────────────────
             Consumer<PlatViewModel>(
               builder: (ctx, vm, _) {
-                // Loading skeleton
+                // Loading state — green spinner
                 if (vm.isLoading && vm.plats.isEmpty) {
-                  return SliverToBoxAdapter(
-                    child: Padding(
-                      padding:
-                          const EdgeInsets.only(top: AppConstants.paddingXL),
-                      child: Column(
-                        children: List.generate(
-                          3,
-                          (i) => Padding(
-                            padding: const EdgeInsets.fromLTRB(
-                                AppConstants.paddingM,
-                                AppConstants.paddingM,
-                                AppConstants.paddingM,
-                                0),
-                            child: ShimmerBox(
-                              width: double.infinity,
-                              height: 76,
-                              radius: AppConstants.radiusL,
-                            ),
-                          ),
-                        ),
+                  return const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.primary,
+                        strokeWidth: 3,
                       ),
                     ),
                   );
@@ -394,7 +390,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               onPressed: () {
                                 final idResto =
                                     context.read<SessionProvider>().restoId;
-                                if (idResto != null) vm.fetchPlats(idResto);
+                                if (idResto != null) vm.fetchMyPlats(idResto);
                               },
                             ),
                           ),
@@ -424,23 +420,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 size: 40, color: AppColors.primary),
                           ),
                           const SizedBox(height: AppConstants.paddingL),
-                          Text('Aucun plat pour l\'instant',
+                          Text('Aucun plat ajouté pour l\'instant',
                               style: AppTextStyles.headlineSmall),
                           const SizedBox(height: AppConstants.paddingXS),
-                          Text(
-                            'Appuyez sur le bouton + pour ajouter votre premier plat',
-                            style: AppTextStyles.bodyMedium,
-                            textAlign: TextAlign.center,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: AppConstants.paddingXL),
+                            child: Text(
+                              'Votre menu est vide. Commencez par ajouter votre premier plat !',
+                              style: AppTextStyles.bodyMedium,
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                           const SizedBox(height: AppConstants.paddingL),
-                          // Fixed: use horizontal padding instead of fixed width
                           Padding(
                             padding: const EdgeInsets.symmetric(
                                 horizontal: AppConstants.paddingXL),
                             child: CustomButton(
                               label: 'Ajouter un plat',
                               prefixIcon: Icons.add_rounded,
-                              // Opens the add sheet — no navigation, no fetch error
                               onPressed: () => _showPlatSheet(),
                             ),
                           ),

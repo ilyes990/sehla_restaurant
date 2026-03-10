@@ -77,7 +77,7 @@ class RestoViewModel extends ChangeNotifier {
   }) async {
     _setLoading();
     try {
-      final result = await _apiService.registerResto(
+      await _apiService.registerResto(
         nom: nom,
         tel: tel,
         email: email,

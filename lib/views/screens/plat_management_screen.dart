@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:flutter_animate/flutter_animate.dart';
+import 'package:provider/provider.dart';
+
 import '../../core/app_colors.dart';
-import '../../core/app_text_styles.dart';
 import '../../core/app_constants.dart';
+import '../../core/app_text_styles.dart';
 import '../../core/design_system.dart';
 import '../../models/plat_model.dart';
 import '../../view_models/plat_view_model.dart';
@@ -23,7 +24,7 @@ class _PlatManagementScreenState extends State<PlatManagementScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final idResto = context.read<SessionProvider>().restoId;
       if (idResto != null) {
-        context.read<PlatViewModel>().fetchPlats(idResto);
+        context.read<PlatViewModel>().fetchMyPlats(idResto);
       }
     });
   }
@@ -263,7 +264,7 @@ class _PlatManagementScreenState extends State<PlatManagementScreen> {
                     ? null
                     : () {
                         final idResto = context.read<SessionProvider>().restoId;
-                        if (idResto != null) vm.fetchPlats(idResto);
+                        if (idResto != null) vm.fetchMyPlats(idResto);
                       },
               ),
             ),
@@ -300,7 +301,7 @@ class _PlatManagementScreenState extends State<PlatManagementScreen> {
                     width: 160,
                     onPressed: () {
                       final idResto = context.read<SessionProvider>().restoId;
-                      if (idResto != null) vm.fetchPlats(idResto);
+                      if (idResto != null) vm.fetchMyPlats(idResto);
                     },
                   ),
                 ],
@@ -314,7 +315,7 @@ class _PlatManagementScreenState extends State<PlatManagementScreen> {
             color: AppColors.primary,
             onRefresh: () async {
               final idResto = context.read<SessionProvider>().restoId;
-              if (idResto != null) await vm.fetchPlats(idResto);
+              if (idResto != null) await vm.fetchMyPlats(idResto);
             },
             child: ListView.builder(
               padding: const EdgeInsets.fromLTRB(AppConstants.paddingM,

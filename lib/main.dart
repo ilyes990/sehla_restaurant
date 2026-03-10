@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import 'core/app_theme.dart';
 import 'services/resto_api_service.dart';
-import 'view_models/session_provider.dart';
-import 'view_models/resto_view_model.dart';
+import 'view_models/commande_view_model.dart';
 import 'view_models/plat_view_model.dart';
+import 'view_models/resto_view_model.dart';
+import 'view_models/session_provider.dart';
 import 'views/screens/auth_screen.dart';
 
 void main() {
@@ -43,6 +45,10 @@ class RestaurantPartnerApp extends StatelessWidget {
         // Plat view-model – independent (reads session inline)
         ChangeNotifierProvider<PlatViewModel>(
           create: (_) => PlatViewModel(apiService: apiService),
+        ),
+        // Commande view-model
+        ChangeNotifierProvider<CommandeViewModel>(
+          create: (_) => CommandeViewModel(apiService: apiService),
         ),
       ],
       child: MaterialApp(

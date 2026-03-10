@@ -1,10 +1,16 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
-import '../models/resto_model.dart';
+
+import '../models/commande_model.dart';
 import '../models/plat_model.dart';
+import '../models/resto_model.dart';
 
 class RestoApiService {
   static const String _baseUrl = 'https://sahladelivery.com/resto';
+
+  /// The single source-of-truth URL for all plats operations.
+  static const String _platsUrl = 'https://sahladelivery.com/les_plats';
 
   // ── Auth ─────────────────────────────────────────────────────────────────────
 
@@ -61,9 +67,10 @@ class RestoApiService {
 
   // ── Plats ─────────────────────────────────────────────────────────────────────
 
-  /// GET /plats_api.php?id_resto={id} — Fetch plats for a restaurant
-  Future<List<Plat>> getPlats(int idResto) async {
-    final uri = Uri.parse('$_baseUrl/plats_api.php?id_resto=$idResto');
+  /// GET /les_plats/api_plats.php — Fetch ALL plats from the backend.
+  /// Filtering by restaurant is done in the ViewModel (fetchMyPlats).
+  Future<List<Plat>> fetchAllPlats() async {
+    final uri = Uri.parse('$_platsUrl/api_plats.php');
     final response = await http.get(uri);
 
     if (response.statusCode == 200) {
@@ -79,13 +86,13 @@ class RestoApiService {
     }
   }
 
-  /// POST /plats_api.php — Create a new plat
+  /// POST /les_plats/api_plats.php — Create a new plat
   Future<Map<String, dynamic>> createPlat({
     required String nom,
     required double prix,
     required int idResto,
   }) async {
-    final uri = Uri.parse('$_baseUrl/plats_api.php');
+    final uri = Uri.parse('$_platsUrl/api_plats.php');
     final response = await http.post(
       uri,
       headers: {'Content-Type': 'application/json'},
@@ -98,31 +105,51 @@ class RestoApiService {
     return _handleResponse(response);
   }
 
-  /// PUT /plats_api.php?id={id} — Update an existing plat
+  /// PUT /les_plats/api_plats.php?id={id} — Update an existing plat
   Future<Map<String, dynamic>> updatePlat({
     required int id,
     required String nom,
     required double prix,
     required int idResto,
   }) async {
-    final uri = Uri.parse('$_baseUrl/plats_api.php?id=$id');
+    final uri = Uri.parse('$_platsUrl/api_plats.php?id=${id.toString()}');
     final response = await http.put(
       uri,
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
-        'nom': nom,
-        'prix': prix,
-        'id_resto': idResto,
+        'nom': '${nom.toString()}',
+        'prix': '${prix.toString()}',
+        'id_resto': '${idResto.toString()}',
       }),
     );
     return _handleResponse(response);
   }
 
-  /// DELETE /plats_api.php?id={id} — Delete a plat
+  /// DELETE /les_plats/api_plats.php?id={id} — Delete a plat
   Future<Map<String, dynamic>> deletePlat(int id) async {
-    final uri = Uri.parse('$_baseUrl/plats_api.php?id=$id');
+    final uri = Uri.parse('$_platsUrl?id=$id');
     final response = await http.delete(uri);
     return _handleResponse(response);
+  }
+
+  // ── Commandes ───────────────────────────────────────────────────────────────
+
+  /// GET /les_plats/api_commandes.php?id_resto={id} — Fetch orders for a restaurant
+  Future<List<Commande>> fetchCommandes(int idResto) async {
+    final uri = Uri.parse('$_platsUrl/api_commandes.php?id_resto=$idResto');
+    final response = await http.get(uri);
+
+    if (response.statusCode == 200) {
+      final dynamic decoded = jsonDecode(response.body);
+      if (decoded is List) {
+        return decoded
+            .map((e) => Commande.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+      return [];
+    } else {
+      throw Exception('Erreur lors du chargement des commandes');
+    }
   }
 
   // ── Helpers ─────────────────────────────────────────────────────────────────
